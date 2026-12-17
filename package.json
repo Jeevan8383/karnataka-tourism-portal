@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "description": "Smart Local Tourism Business Portal \u2013 Karnataka (BTech Community Project, Problem Statement 35) \u2014 React frontend + Node.js/SQLite backend",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  },
+  "name": "smart-karnataka-tourism-portal",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/index.js",
+    "start": "node server/index.js",
+    "db:reset": "node server/reset.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "type": "module",
+  "version": "2.0.0",
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Local Tourism Business Portal – Karnataka</title>
+    <meta name="description" content="Think Smart and Trip Smart. Explore Every District. Discover Every Hidden Gem. Experience Karnataka. District-wise tourism discovery, homestays, guides, cultural businesses and booking facilities across Karnataka's districts." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Apply the saved theme/language before first paint to avoid a flash.
+      try {
+        var theme = localStorage.getItem('karnataka-tourism-theme');
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        if (localStorage.getItem('karnataka-tourism-lang') === 'kn') document.documentElement.lang = 'kn';
+      } catch (e) { /* storage blocked: app defaults still apply */ }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
