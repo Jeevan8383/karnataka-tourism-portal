@@ -240,11 +240,12 @@ describe('favourites, reviews and planner CRUD', () => {
     const { c } = await login('tourist@karnataka.demo', 'DemoUser123', 'user');
     assert.equal((await c.post('/api/reviews', { listingId: 'l1', rating: 9, text: 'Too good' })).status, 400);
     const ok = await c.post('/api/reviews', { listingId: 'l1', rating: 5, text: 'Backend test review — lovely stay.' });
-    assert.equal(ok.status, 201);
+    // Demo tourist already has a seeded review on l1, so this updates it (200).
+    assert.equal(ok.status, 200);
     const reviews = await client().get('/api/reviews?listingId=l1');
     assert.ok(reviews.data.reviews.some((r) => r.id === ok.data.review.id));
     const { c: business } = await login('business@karnataka.demo', 'Business123', 'business');
-    assert.ok((await business.get('/api/notifications')).data.notifications.some((n) => n.title === 'New review received'));
+    assert.ok((await business.get('/api/notifications')).data.notifications.some((n) => ['New review received', 'Review updated'].includes(n.title)));
   });
   it('planner save/load/delete round-trips', async () => {
     const { c } = await login('tourist@karnataka.demo', 'DemoUser123', 'user');
@@ -293,6 +294,7 @@ describe('business listing + KYC approval flows', () => {
 
     const edited = await business.put(`/api/listings/${id}`, { price: 2100 });
     assert.equal(edited.data.listing.price, 2100);
+    assert.equal(edited.data.listing.status, 'pending'); // edits need re-approval
     assert.equal((await business.delete(`/api/listings/${id}`)).status, 200);
   });
   it('KYC submit (masked only) -> admin approve -> business notified', async () => {

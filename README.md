@@ -79,7 +79,7 @@ npm.cmd run dev       # terminal 2: Vite frontend on http://127.0.0.1:5173 (prox
 ### Tests and database reset
 
 ```powershell
-npm.cmd test          # 68 tests: logic unit tests + backend API integration tests
+npm.cmd test          # 77 tests: logic unit tests + backend API integration + regression tests
 npm.cmd run db:reset  # ⚠️ deletes ALL data and reseeds fresh demo data
 ```
 
@@ -181,7 +181,8 @@ karnataka-tourism-portal/
 │   └── styles.css          # responsive design system + dark theme
 └── tests/
     ├── logic.test.js       # unit tests (logic, i18n, maps, weather, Guide Agent)
-    └── api.test.js         # backend API integration tests (temp database)
+    ├── api.test.js         # backend API integration tests (temp database)
+    └── regressions.test.js # bug-fix regression tests
 ```
 
 ## Honest notes and limits

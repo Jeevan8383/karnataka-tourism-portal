@@ -53,16 +53,20 @@ export function validateBooking(listing, details = {}, today = todayISO()) {
   const errors = [];
   if (!listing) return ['Listing not found.'];
   const capacity = Number(listing.capacity) || 20;
+  const maxDate = (() => { const d = parseDate(today) || new Date(); d.setFullYear(d.getFullYear() + 2); return d.toISOString().slice(0, 10); })();
   const checkNotPast = (value, label) => {
-    if (!value) { errors.push(`${label} is required.`); return; }
+    if (!value || typeof value !== 'string') { errors.push(`${label} is required.`); return; }
     if (!parseDate(value)) { errors.push(`${label} is not a valid date.`); return; }
     if (value < today) errors.push(`${label} cannot be in the past.`);
+    if (value > maxDate) errors.push(`${label} cannot be more than 2 years in advance.`);
   };
   if (listing.type === 'homestay') {
     checkNotPast(details.checkIn, 'Check-in date');
     checkNotPast(details.checkOut, 'Check-out date');
     if (details.checkIn && details.checkOut && nightsBetween(details.checkIn, details.checkOut) < 1)
       errors.push('Check-out must be at least one night after check-in.');
+    if (details.checkIn && details.checkOut && nightsBetween(details.checkIn, details.checkOut) > 30)
+      errors.push('Homestay bookings are limited to 30 nights.');
     const guests = Number(details.guests), rooms = Number(details.rooms);
     if (!Number.isInteger(guests) || guests < 1) errors.push('Guests must be at least 1.');
     if (guests > capacity) errors.push(`This homestay allows at most ${capacity} guests.`);
@@ -72,7 +76,7 @@ export function validateBooking(listing, details = {}, today = todayISO()) {
     const group = Number(details.groupSize);
     if (!Number.isInteger(group) || group < 1) errors.push('Group size must be at least 1.');
     if (group > capacity) errors.push(`This guide takes at most ${capacity} people per group.`);
-    if (!details.language) errors.push('Please choose a preferred language.');
+    if (!details.language || typeof details.language !== 'string') errors.push('Please choose a preferred language.');
   } else {
     checkNotPast(details.date, 'Date');
     const persons = Number(details.persons);

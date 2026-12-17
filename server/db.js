@@ -114,6 +114,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   district TEXT NOT NULL,
   customer_email TEXT NOT NULL,
   customer_name TEXT NOT NULL,
+  owner_id TEXT REFERENCES users(id) ON DELETE SET NULL,
   owner_email TEXT NOT NULL,
   details TEXT NOT NULL DEFAULT '{}',
   subtotal INTEGER NOT NULL,
@@ -245,11 +246,11 @@ function seed(db) {
     }
 
     const insBooking = db.prepare(`INSERT INTO bookings
-      (id,user_id,listing_id,trip_id,listing_name,type,district,customer_email,customer_name,owner_email,details,subtotal,tax,total,payment,status,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+      (id,user_id,listing_id,trip_id,listing_name,type,district,customer_email,customer_name,owner_id,owner_email,details,subtotal,tax,total,payment,status,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
     for (const b of SEED_BOOKINGS) {
       insBooking.run(b.id, userIdByEmail(b.customer), b.listingId, null, b.listingName, b.type, b.district,
-        b.customer, b.customerName, b.owner, JSON.stringify(b.details), b.subtotal, b.tax, b.total,
+        b.customer, b.customerName, userIdByEmail(b.owner), b.owner, JSON.stringify(b.details), b.subtotal, b.tax, b.total,
         b.payment, b.status, b.createdAt);
     }
 
@@ -286,10 +287,38 @@ function seed(db) {
 }
 
 /** Open (creating + seeding on first run) the SQLite database. */
+function migrate(db) {
+  // bookings.owner_id (added after first release): authorize business
+  // bookings by user ID, not by email string, so email reuse inherits nothing.
+  const cols = db.prepare('PRAGMA table_info(bookings)').all().map((c) => c.name);
+  if (!cols.includes('owner_id')) {
+    db.exec('ALTER TABLE bookings ADD COLUMN owner_id TEXT REFERENCES users(id) ON DELETE SET NULL');
+  }
+  db.exec(`UPDATE bookings SET owner_id = (
+      SELECT id FROM users WHERE users.email = bookings.owner_email)
+    WHERE owner_id IS NULL AND owner_email != ''`);
+  // Repair a partial/old DB: seed catalogue rows that are missing entirely.
+  if (db.prepare('SELECT COUNT(*) AS c FROM districts').get().c === 0) {
+    const ins = db.prepare(`INSERT OR IGNORE INTO districts (id,name,region,themes,places,best_season,description,safety,lat,lng)
+      VALUES (?,?,?,?,?,?,?,?,?,?)`);
+    for (const d of SEED_DISTRICTS) {
+      ins.run(d.id, d.name, d.region, JSON.stringify(d.themes), JSON.stringify(d.places),
+        d.bestSeason, d.description, d.safetyTip, d.lat ?? null, d.lng ?? null);
+    }
+  }
+  if (db.prepare('SELECT COUNT(*) AS c FROM trips').get().c === 0) {
+    const ins = db.prepare('INSERT OR IGNORE INTO trips (id,title,days,price,districts,description,emoji,published) VALUES (?,?,?,?,?,?,?,?)');
+    for (const tr of SEED_TRIPS) {
+      ins.run(tr.id, tr.title, tr.days, tr.price, JSON.stringify(tr.districts), tr.description, tr.emoji, tr.published ? 1 : 0);
+    }
+  }
+}
+
 export function openDatabase(dbPath = process.env.KARNATAKA_DB || DEFAULT_DB_PATH) {
   if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
   db.exec(SCHEMA);
   const seeded = seed(db);
+  migrate(db);
   return { db, seeded, dbPath };
 }

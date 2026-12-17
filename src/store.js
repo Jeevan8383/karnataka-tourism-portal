@@ -253,7 +253,7 @@ export function PortalProvider({ children }) {
 
     async addReview(listingId, rating, text) {
       const { review } = await apiPost('/reviews', { listingId, rating: Number(rating), text });
-      patch((s) => ({ ...s, reviews: [review, ...s.reviews] }));
+      patch((s) => ({ ...s, reviews: [review, ...s.reviews.filter((r) => r.id !== review.id)] }));
       return review;
     },
 
